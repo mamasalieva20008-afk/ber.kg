@@ -1,5 +1,8 @@
+
 from django.db.models import Q
-from rest_framework import viewsets, permissions
+from rest_framework import viewsets, permissions, generics
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
+
 from .models import Item
 from .serializers import ItemSerializer
 
@@ -14,6 +17,7 @@ class IsOwnerOrReadOnly(permissions.BasePermission):
 
 class ItemViewSet(viewsets.ModelViewSet):
     serializer_class = ItemSerializer
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_queryset(self):
         queryset = Item.objects.select_related(
@@ -53,3 +57,13 @@ class ItemViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+
+class MyItemsView(generics.ListAPIView):
+    serializer_class = ItemSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return Item.objects.filter(
+            owner=self.request.user
+        ).order_by('-created_at')

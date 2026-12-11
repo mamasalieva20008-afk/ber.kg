@@ -149,6 +149,7 @@ SPECTACULAR_SETTINGS = {
     'TITLE': 'ber.kg API',
     'DESCRIPTION': 'Платформа безвозмездной передачи вещей',
     'VERSION': '1.0.0',
+    'COMPONENT_SPLIT_REQUEST': True,
 }
 
 AUTH_USER_MODEL = 'users.User'
